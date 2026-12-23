@@ -1,0 +1,58 @@
+[package]
+name = "rabet"
+version = "3.0.0-alpha.4"
+edition = "2021"
+rust-version = "1.89"
+description = "Signed, sender-hidden, hybrid post-quantum file encryption (Rabet format v3)"
+license = "MIT OR Apache-2.0"
+publish = false
+build = "build.rs"
+
+[lib]
+name = "rabet"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rabet"
+path = "src/bin/rabet.rs"
+
+[dependencies]
+# Classical primitives: audited RustCrypto AEADs (NCC Group, 2020), RustCrypto
+# hashes and HKDF, OpenSSL for X448. No primitive is implemented in this crate.
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = "0.13"
+hmac = "0.13"
+sha2 = "0.11"
+sha3 = "0.12"
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+openssl = "0.10"
+subtle = "2.6"
+zeroize = { version = "1.8", features = ["zeroize_derive"] }
+getrandom = "0.4"
+unicode-normalization = "0.1"
+# CLI only
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+libc = "0.2"
+tempfile = "3"
+
+[build-dependencies]
+bindgen = "0.73"
+pkg-config = "0.3"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)', 'cfg(fuzzing)'] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+
+# liboqs is C and already optimised; this speeds up the RustCrypto code in
+# debug test builds without changing the crate's own debug checks.
+[profile.dev.package."*"]
+opt-level = 3

@@ -1,0 +1,196 @@
+{
+  "cases": [
+    {
+      "expect": "ok",
+      "file": "valid-empty.rabet",
+      "from": "alice.rpub",
+      "length": 0,
+      "plaintext_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "expect": "ok",
+      "file": "valid-70000.rabet",
+      "from": "alice.rpub",
+      "length": 70000,
+      "plaintext_sha256": "9dc177c2fde29dea8e7c29f7ddf147b7c449c99d049c62f3aac0a5933ecf76a3"
+    },
+    {
+      "expect": "Format",
+      "file": "bad-magic.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Format",
+      "file": "truncated.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Format",
+      "file": "extended.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Format",
+      "file": "noncanonical-length.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Format",
+      "file": "suite-1.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "mlkem-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "frodo-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "x448-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "commitment-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "commitment-second-half-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "chunk0-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "chunk1-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "trailer-flipped.rabet",
+      "from": "alice.rpub"
+    },
+    {
+      "expect": "Open",
+      "file": "wrong-sender.rabet",
+      "from": "carol.rpub"
+    },
+    {
+      "file": "recipient-forgery.rabet",
+      "from": "alice.rpub",
+      "expect": "Open",
+      "crafted_by": "interop/craft_vectors.py"
+    },
+    {
+      "file": "future-timestamp.rabet",
+      "from": "alice.rpub",
+      "expect": "Replay",
+      "crafted_by": "interop/craft_vectors.py"
+    },
+    {
+      "file": "edge-of-skew.rabet",
+      "from": "alice.rpub",
+      "expect": "ok",
+      "crafted_by": "interop/craft_vectors.py",
+      "plaintext_sha256": "9921b285df5e8cdf133876499661fd97dd5c9c2204acd003e5b6bb65ac8e21e2",
+      "length": 12
+    },
+    {
+      "file": "outsider-unsigned.rabet",
+      "from": "alice.rpub",
+      "expect": "Open",
+      "crafted_by": "interop/craft_vectors.py"
+    },
+    {
+      "file": "nonzero-padding.rabet",
+      "from": "alice.rpub",
+      "expect": "Corrupt",
+      "crafted_by": "interop/craft_vectors.py"
+    },
+    {
+      "file": "wrong-length-prefix.rabet",
+      "from": "alice.rpub",
+      "expect": "Corrupt",
+      "crafted_by": "interop/craft_vectors.py"
+    },
+    {
+      "file": "huge-length-prefix.rabet",
+      "from": "alice.rpub",
+      "expect": "Corrupt",
+      "crafted_by": "interop/craft_vectors.py"
+    }
+  ],
+  "format": "Rabet 3 test vectors",
+  "max_skew": 300,
+  "now": 1800000000,
+  "primitives": {
+    "cascade": {
+      "aad": "616164",
+      "ciphertext": "e4e278825c85577b7a347e93f2dc89220e68cac819d3a39ba142bc8ff58f6b57718f62a214536d2d04f618cd622aea",
+      "index": 7,
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "plaintext": "526162657420332063617363616465"
+    },
+    "dd": {
+      "data": "616263",
+      "label": "rabet3/test",
+      "out": "d31769a5991840d87e8dc975e3fe401de323e86a40751e8ff9243678673112ad6e48904c7ab5a19162d128813433ab60b7ff481ed578d093b840edab10482aa1d4f32d76e89a085e59acc951c72e9dc1620f9445b078d14429e74853d9015446577c2fce492bef9d9ec29b719be9a3dc19762ae1c79cbc4a72846fd530171a01"
+    },
+    "dk": {
+      "ikm": "696e707574206b6579",
+      "info": "636f6e74657874",
+      "label": "rabet3/test",
+      "len": 100,
+      "out": "dfcf686597a469d71f7899657758152d5af7c9475d1b2bdb2c930703a9bc0faa2d78682a2a5d887b381d51c2d534bfef7d3806bced726da78e578e9d745303e893d279de3985658f222ba60ed80d7484cb4b4f85d43e783c70135ed7b35b106f89ee89d9"
+    },
+    "dm": {
+      "data": "616263",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "out": "1a11c24e0d450d9bd3ed5c21f59a0082695b0f6f0736a159edaa0693d689a519404a2e4f1164ac400993abd704a4eb1798c80d73174118dea2272830e1c3335f6676a206912b5136ef92d5345fb1d39848bdce03485cc2ec0761505d0659ba2f32445f2e2783096f004e4960e4ab9b35faf57d6041f7604526d5f94cf75021bd"
+    },
+    "padded_length": [
+      [
+        0,
+        4096
+      ],
+      [
+        1,
+        4096
+      ],
+      [
+        4088,
+        4096
+      ],
+      [
+        4089,
+        4352
+      ],
+      [
+        10000,
+        10240
+      ],
+      [
+        65536,
+        67584
+      ],
+      [
+        1000000,
+        1015808
+      ],
+      [
+        1099511627776,
+        1116691496960
+      ]
+    ]
+  },
+  "recipient_key": "bob.rkey"
+}

@@ -1,0 +1,12 @@
+/target
+/fuzz/target
+/fuzz/artifacts
+/fuzz/coverage
+__pycache__/
+*.pyc
+
+# Secret keys. The ones already in vectors/ and fuzz/corpus/ are public test
+# keys; adding another on purpose needs `git add -f`.
+*.rkey
+!/vectors/*.rkey
+!/fuzz/corpus/**/*.rkey

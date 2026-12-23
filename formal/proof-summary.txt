@@ -1,0 +1,20 @@
+summary of summaries:
+
+analyzed: formal/rabet3.spthy
+
+  processing time: 274.41s
+  
+  executable (exists-trace): verified (12 steps)
+  secrecy_unless_all_three_kems_fall (all-traces): verified (14 steps)
+  authentication_by_mldsa_alone (all-traces): verified (75 steps)
+  authentication_by_slhdsa_alone (all-traces): verified (94 steps)
+  unknown_key_share_at_name_level (exists-trace): verified (17 steps)
+
+==============================================================================
+
+Generated from:
+Tamarin version 1.10.0
+Maude version 3.5
+Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32, branch: master
+Compiled at: 2024-10-30 11:11:02.432289291 UTC
+*/

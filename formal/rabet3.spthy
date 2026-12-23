@@ -1,0 +1,165 @@
+/*
+ * Rabet 3: a symbolic (Dolev-Yao) model for the Tamarin prover.
+ *
+ * STATUS: every lemma below is proved by Tamarin 1.10.0 with Maude 3.5
+ * (see formal/README.md for the output). An earlier name-based statement of
+ * sender authentication was FALSIFIED by Tamarin; see the unknown-key-share
+ * lemma at the end.
+ *
+ * Run:   tamarin-prover --derivcheck-timeout=0 --auto-sources --prove formal/rabet3.spthy
+ *
+ * What is modelled
+ *   - Three independent KEMs (standing for ML-KEM-1024, FrodoKEM-1344, X448)
+ *     and two independent signature schemes (ML-DSA-87, SLH-DSA-256s).
+ *   - The transcript binding both identity fingerprints, the master secret
+ *     derived from all three KEM secrets, the key commitment, the encrypted
+ *     body, and the encrypted trailer holding both signatures.
+ *   - An attacker who controls the network, can register identities under
+ *     its own names with arbitrary bundles (including bundles that reuse an
+ *     honest party's public keys), and can reveal any long-term key of any
+ *     honest party, each key independently of the others.
+ *
+ * What is NOT modelled (see formal/README.md)
+ *   - Computational security of the combiner, KEMs, AEADs, or hashes;
+ *     symbolic crypto is perfect by assumption.
+ *   - Anonymity of sender and recipient (needs observational equivalence).
+ *   - Chunking, padding, timestamps, replay protection, length checks.
+ *   - Choosing among several expected senders, and error behaviour.
+ */
+
+theory Rabet3
+begin
+
+builtins: hashing, symmetric-encryption
+
+functions:
+  pk1/1, kemc1/2, kemk1/2,
+  pk2/1, kemc2/2, kemk2/2,
+  pk3/1, kemc3/2, kemk3/2,
+  vk1/1, sig1/2, ver1/3,
+  vk2/1, sig2/2, ver2/3,
+  ok/0
+
+equations:
+  kemk1(kemc1(k, pk1(sk)), sk) = k,
+  kemk2(kemc2(k, pk2(sk)), sk) = k,
+  kemk3(kemc3(k, pk3(sk)), sk) = k,
+  ver1(sig1(m, sk), m, vk1(sk)) = ok,
+  ver2(sig2(m, sk), m, vk2(sk)) = ok
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @i ==> x = y"
+
+restriction OneIdentityPerName:
+  "All A #i #j. Register(A) @i & Register(A) @j ==> #i = #j"
+
+/* ------------------------------------------------------------ identities */
+
+rule Register:
+  [ Fr(~k1), Fr(~k2), Fr(~k3), Fr(~s1), Fr(~s2) ]
+  --[ Register($A), HonestSig1($A, vk1(~s1)), HonestSig2($A, vk2(~s2)) ]->
+  [ !Ltk($A, ~k1, ~k2, ~k3, ~s1, ~s2)
+  , !Pk($A, <pk1(~k1), pk2(~k2), pk3(~k3), vk1(~s1), vk2(~s2)>)
+  , Out(<pk1(~k1), pk2(~k2), pk3(~k3), vk1(~s1), vk2(~s2)>) ]
+
+/* The attacker registers a name with any bundle it likes. */
+rule Register_Adversary:
+  [ In(<x1, x2, x3, y1, y2>) ]
+  --[ Register($E), Corrupt($E) ]->
+  [ !Pk($E, <x1, x2, x3, y1, y2>) ]
+
+/* Each long-term key of an honest party can leak on its own. */
+rule Reveal_KEM1: [ !Ltk(A, k1, k2, k3, s1, s2) ] --[ RevK1(A) ]-> [ Out(k1) ]
+rule Reveal_KEM2: [ !Ltk(A, k1, k2, k3, s1, s2) ] --[ RevK2(A) ]-> [ Out(k2) ]
+rule Reveal_KEM3: [ !Ltk(A, k1, k2, k3, s1, s2) ] --[ RevK3(A) ]-> [ Out(k3) ]
+rule Reveal_SIG1: [ !Ltk(A, k1, k2, k3, s1, s2) ] --[ RevS1(A) ]-> [ Out(s1) ]
+rule Reveal_SIG2: [ !Ltk(A, k1, k2, k3, s1, s2) ] --[ RevS2(A) ]-> [ Out(s2) ]
+
+/* ------------------------------------------------------------ seal (§6.5) */
+
+rule Seal:
+  let bR     = <p1, p2, p3, v1, v2>
+      bS     = <pk1(a1), pk2(a2), pk3(a3), vk1(as1), vk2(as2)>
+      hdr    = <kemc1(~e1, p1), kemc2(~e2, p2), kemc3(~e3, p3)>
+      T      = h(<'transcript', hdr, h(bR), h(bS)>)
+      master = h(<'master', ~e1, ~e2, ~e3, T>)
+      C      = h(<'commitment', h(<'commitment-key', master>), T>)
+      body   = senc(~m, h(<'body', master>))
+      S      = h(<'signed', T, C, ~id, h(body)>)
+      tr     = senc(<~id, sig1(S, as1), sig2(S, as2)>, h(<'trailer', master>))
+  in
+  [ !Ltk($S, a1, a2, a3, as1, as2), !Pk($R, bR)
+  , Fr(~e1), Fr(~e2), Fr(~e3), Fr(~m), Fr(~id) ]
+  --[ Sealed($S, $R, ~m), Secret($S, $R, ~m), SealedK(h(bS), h(bR), ~m) ]->
+  [ Out(<hdr, C, body, tr>) ]
+
+/* ------------------------------------------------------------ open (§6.6) */
+
+rule Open:
+  let bR     = <pk1(b1), pk2(b2), pk3(b3), vk1(bs1), vk2(bs2)>
+      bS     = <q1, q2, q3, w1, w2>
+      hdr    = <c1, c2, c3>
+      T      = h(<'transcript', hdr, h(bR), h(bS)>)
+      master = h(<'master', kemk1(c1, b1), kemk2(c2, b2), kemk3(c3, b3), T>)
+      C      = h(<'commitment', h(<'commitment-key', master>), T>)
+      body   = senc(m, h(<'body', master>))
+      S      = h(<'signed', T, C, id, h(body)>)
+  in
+  [ !Ltk($R, b1, b2, b3, bs1, bs2), !Pk($S, bS)
+  , In(<hdr, C, body, senc(<id, g1, g2>, h(<'trailer', master>))>) ]
+  --[ Eq(ver1(g1, S, w1), ok), Eq(ver2(g2, S, w2), ok)
+    , Accept($R, $S, m), AcceptK(h(bR), h(bS), w1, w2, m) ]->
+  [ ]
+
+/* ------------------------------------------------------------ lemmas */
+
+lemma executable:
+  exists-trace
+  "Ex R S m #i #j. Sealed(S, R, m) @j & Accept(R, S, m) @i & j < i
+     & not (Ex A #k. RevK1(A) @k) & not (Ex A #k. RevK2(A) @k)
+     & not (Ex A #k. RevK3(A) @k) & not (Ex A #k. RevS1(A) @k)
+     & not (Ex A #k. RevS2(A) @k)"
+
+/* Confidentiality survives the loss of any two of the recipient's three KEM
+ * keys, and every sender or third-party key, provided the recipient is an
+ * honest party (not a name the attacker registered). */
+lemma secrecy_unless_all_three_kems_fall:
+  "All S R m #i. Secret(S, R, m) @i ==>
+     not (Ex #j. K(m) @j)
+     | (Ex #c. Corrupt(R) @c)
+     | (Ex #a #b #c. RevK1(R) @a & RevK2(R) @b & RevK3(R) @c)"
+
+/* Sender authentication, stated over keys — the level at which Rabet works,
+ * since no names are ever sent. If the recipient accepts a file whose
+ * sender bundle contains honest party A's ML-DSA key, then a Seal with
+ * exactly that sender bundle and exactly this recipient bundle produced
+ * this content, unless A's ML-DSA key has leaked. The same holds for the
+ * SLH-DSA key on its own, so a forger must break both. The attacker may
+ * register bundles that mix A's keys with its own; they gain nothing. */
+lemma authentication_by_mldsa_alone:
+  "All hR hS v1 v2 m A #i #r.
+     AcceptK(hR, hS, v1, v2, m) @i & HonestSig1(A, v1) @r ==>
+       (Ex #j. SealedK(hS, hR, m) @j & j < i)
+       | (Ex #a. RevS1(A) @a)"
+
+lemma authentication_by_slhdsa_alone:
+  "All hR hS v1 v2 m A #i #r.
+     AcceptK(hR, hS, v1, v2, m) @i & HonestSig2(A, v2) @r ==>
+       (Ex #j. SealedK(hS, hR, m) @j & j < i)
+       | (Ex #a. RevS2(A) @a)"
+
+/* The name-level limitation, shown rather than hidden. Eve publishes Bob's
+ * exact public bundle under her own name. Alice seals a file "to Eve"; Bob,
+ * not Eve, can open it, and correctly sees it as Alice's, sealed for his
+ * key. No key has leaked. Rabet authenticates keys, not names: the binding
+ * of a person to a fingerprint is the user's to check. (Eve cannot read the
+ * file.) */
+lemma unknown_key_share_at_name_level:
+  exists-trace
+  "Ex R S E m #i #j #c. Accept(R, S, m) @i & Sealed(S, E, m) @j & Corrupt(E) @c
+     & not (R = E)
+     & not (Ex A #k. RevK1(A) @k) & not (Ex A #k. RevK2(A) @k)
+     & not (Ex A #k. RevK3(A) @k) & not (Ex A #k. RevS1(A) @k)
+     & not (Ex A #k. RevS2(A) @k)"
+
+end
