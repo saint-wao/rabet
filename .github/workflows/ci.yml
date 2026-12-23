@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: System packages
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libssl-dev libclang-dev pkg-config python3-pip
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libssl-dev libclang-dev pkg-config python3-pip python3-venv
       - name: Build liboqs ${{ env.LIBOQS_TAG }}
         run: |
           git clone --depth 1 --branch "$LIBOQS_TAG" https://github.com/open-quantum-safe/liboqs /tmp/liboqs
@@ -31,7 +31,10 @@ jobs:
         run: RABET_MUTATIONS=20000 cargo test --locked --release --test robustness
       - name: Python reference implementation
         run: |
-          pip install --break-system-packages "cryptography>=44" "liboqs-python==0.17.*"
+          # python3 -I ignores user site-packages, so install into a venv.
+          python3 -m venv "$RUNNER_TEMP/venv"
+          . "$RUNNER_TEMP/venv/bin/activate"
+          pip install "cryptography>=44" "liboqs-python==0.17.*"
           LD_LIBRARY_PATH=/opt/liboqs/lib python3 -I interop/craft_vectors.py vectors --check
           LD_LIBRARY_PATH=/opt/liboqs/lib interop/run.sh target/release/rabet
 
