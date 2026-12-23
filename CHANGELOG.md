@@ -14,6 +14,7 @@ Files and keys from alpha.3 work unchanged.
   would have failed.
 - Added licence texts, a security policy and this changelog.
 - CI actions are pinned to full commits.
+- CI installs its Python packages in a virtual environment.
 - Python cache folders are no longer shipped.
 
 ## 3.0.0-alpha.3 (2026-12-23)

@@ -189,7 +189,8 @@ Memory is not locked, so secrets can still reach swap.
   liboqs's ML-KEM assembly, so the inputs kept from the alpha.1 runs were also
   replayed against a pure-C build. Fuzzing builds skip the time slot of SPEC
   §6.7, for speed. This is a smoke test, not proof of robustness.
-  `.github/workflows/ci.yml` is set up to run each target for 10 minutes.
+  CI (`.github/workflows/ci.yml`) runs each target for 10 minutes on every
+  push, and first passed on GitHub on 23 December 2026.
 - **Formal model, machine-checked.** `formal/rabet3.spthy` is a Tamarin model,
   and all its lemmas are proved by Tamarin 1.10.0 with Maude 3.5:
   - The message stays secret unless all three of the recipient's KEM keys
