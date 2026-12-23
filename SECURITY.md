@@ -18,9 +18,9 @@ Useful things to include:
 
 Do not send real secret keys or passphrases. Make new ones for the report.
 
-You can expect a reply within 24 hours and a fix within 48 hours. Please wait
-for the fix before publishing. You will be credited unless you prefer not to
-be. There is no bounty.
+You can expect a reply within 24 hours and a fix or a clear plan within 48
+hours. Please wait for the fix before publishing. You will be credited unless
+you prefer not to be. There is no bounty.
 
 ## Supported versions
 

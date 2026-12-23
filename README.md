@@ -243,6 +243,8 @@ is in SPEC.md §9.
 
 ## License
 
+Copyright 2026 Michael Dennis Odour and the Rabet contributors.
+
 MIT ([LICENSE-MIT](LICENSE-MIT)) or Apache-2.0
 ([LICENSE-APACHE](LICENSE-APACHE)), at your option.
 
